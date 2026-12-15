@@ -39,44 +39,31 @@ const loadPage = () => {
         duration: 0.6 
     }, "-=0.3");
 
-    gsap.set(".projetos-title", { opacity: 0, y: 30 });
+    // Anima uma vez quando o topo do elemento entra na viewport
+    const revealOnce = (selector, fromVars, toVars, offsetRatio = 0.85) => {
+        const el = document.querySelector(selector);
+        if (!el) return;
+        gsap.set(selector, fromVars);
+        let done = false;
+        scroll.on('scroll', (args) => {
+            if (done) return;
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight * offsetRatio) {
+                done = true;
+                gsap.to(selector, toVars);
+            }
+        });
+    };
 
-    scroll.on('scroll', (args) => {
-        const scrollY = args.scroll.y;
-        const windowHeight = window.innerHeight;
-        const triggerPoint = 200;
-        if (scrollY > triggerPoint) {
-            gsap.to(".projetos-title", { 
-                opacity: 1,
-                y: 0,
-                duration: 1.5,
-                ease: "power3.out"
-            });
-        }
-    });
+    const reveal = { opacity: 1, x: 0, y: 0, duration: 1.2, ease: "power3.out" };
 
-    gsap.set(".projetos-card:nth-child(1)", { opacity: 0, x: -200 });
-    gsap.set(".projetos-card:nth-child(2)", { opacity: 0, x: 200 });
-
-    scroll.on('scroll', (args) => {
-        const scrollY = args.scroll.y;
-        const triggerPoint = 400;
-        
-        if (scrollY > triggerPoint) {
-            gsap.to(".projetos-card:nth-child(1)", {
-                opacity: 1,
-                x: 0,
-                duration: 1.5,
-                ease: "back.out(1.7)"
-            });
-            gsap.to(".projetos-card:nth-child(2)", {
-                opacity: 1,
-                x: 0,
-                duration: 1.5,
-                ease: "back.out(1.7)",
-            });
-        }
-    });
+    revealOnce(".projetos-title", { opacity: 0, y: 30 }, reveal);
+    revealOnce(".projetos-card:nth-child(1)", { opacity: 0, x: -120 }, { ...reveal, ease: "back.out(1.4)" });
+    revealOnce(".projetos-card:nth-child(2)", { opacity: 0, x: 120 }, { ...reveal, ease: "back.out(1.4)" });
+    revealOnce(".projetos-texto-desc", { opacity: 0, y: 40 }, reveal);
+    revealOnce(".sobre-mim-title", { opacity: 0, y: 30 }, reveal);
+    revealOnce(".sobre-mim-left", { opacity: 0, x: -60 }, reveal);
+    revealOnce(".sobre-mim-right", { opacity: 0, x: 60 }, reveal);
 
     // FIM DAS ANIMAÇÕES 
 
@@ -107,12 +94,13 @@ const loadPage = () => {
         });
     });
 
+    const header = document.querySelector('header');
+
     scroll.on('scroll', (args) => {
         const scrollY = args.scroll.y;
         const windowHeight = window.innerHeight;
 
         //  ESCONDER/MOSTRAR HEADER 
-        const header = document.querySelector('header');
         const scrollThreshold = 100; // Só começa a esconder após 100px
         
         if (scrollY > lastScrollY && scrollY > scrollThreshold) {
@@ -143,9 +131,8 @@ const loadPage = () => {
         });
     });
 
-    window.addEventListener('load', () => {
-        scroll.update();
-    });
+    window.addEventListener('load', () => scroll.update());
+    setTimeout(() => scroll.update(), 500);
 
     window.addEventListener('resize', () => {
         scroll.update();
